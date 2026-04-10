@@ -1,6 +1,7 @@
 import css from './star-rating.module.css'
 import flex from '@course/styles'
 import cx from '@course/cx'
+import { useState } from 'react'
 
 /**
  * Expected input:
@@ -28,8 +29,58 @@ import cx from '@course/cx'
 
 const STAR = '⭐️'
 const STARS_COUNT = 5
-type TProps = {}
+type TProps = {
+  value: number
+  onChange: (value: number) => void
+  readonly?: boolean
+}
 
-export const StarRating = (props: TProps) => {
-  return <div>TODO: Implement</div>
+export const StarRating = ({ value, onChange, readonly }: TProps) => {
+  const [hoverValue, setHoverValue] = useState<null | number>(null)
+
+  return (
+    <ul>
+      {new Array(STARS_COUNT).fill(null).map((_, idx) => (
+        <li key={idx}>
+          <Star
+            readonly={Boolean(readonly)}
+            handleHoverSelected={() => setHoverValue(idx + 1)}
+            handleHoverReset={() => setHoverValue(null)}
+            handleSelected={() => onChange(idx + 1)}
+            selected={hoverValue !== null ? idx + 1 <= hoverValue : idx + 1 <= value}
+          />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const Star = ({
+  selected,
+  handleSelected,
+  handleHoverReset,
+  handleHoverSelected,
+  readonly,
+}: {
+  selected: boolean
+  handleSelected: () => void
+  handleHoverSelected: () => void
+  handleHoverReset: () => void
+  readonly: boolean
+}) => {
+  return (
+    <button
+      role="radio"
+      disabled={readonly}
+      onClick={handleSelected}
+      aria-label={selected ? 'Selected star' : 'Unselected star'}
+      aria-selected={selected}
+      aria-readonly={readonly}
+      onMouseOver={handleHoverSelected}
+      onMouseLeave={handleHoverReset}
+      style={{ backgroundColor: selected ? 'yellow' : 'transparent' }}
+    >
+      {STAR}
+    </button>
+  )
 }

@@ -17,6 +17,10 @@ import type { Equal, Expect } from '@course/types'
 
 // Your implementation here
 
+type Last<T extends any[]> = T extends [infer F, ...infer R] ? (R extends [] ? F : Last<R>) : never
+
+type X = Last<[3, 2, 1]>
+
 /* _____________ Test Cases _____________ */
 
 type cases = [

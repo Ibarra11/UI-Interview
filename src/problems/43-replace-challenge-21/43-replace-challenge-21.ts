@@ -13,6 +13,12 @@ import type { Equal, Expect } from '@course/types'
 
 // Your implementation here
 
+type Replace<
+  T extends string,
+  X extends string,
+  R extends string,
+> = T extends `${infer F}${X}${infer L}` ? `${F}${R}${L}` : T
+
 /* _____________ Test Cases _____________ */
 
 type cases = [

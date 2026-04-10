@@ -13,7 +13,11 @@ import type { Equal, Expect } from '@course/types'
 
 /* _____________ Your Code Here _____________ */
 
-type MyParameters = {};
+type MyParameters<TFn extends (...args: any[]) => any> = TFn extends (...args: infer TArgs) => any
+  ? TArgs
+  : never
+
+type X = MyParameters<typeof bar>
 
 /* _____________ Test Cases _____________ */
 

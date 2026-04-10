@@ -14,9 +14,9 @@ import type { Equal, Expect } from '@course/types'
 
 /* _____________ Your Code Here _____________ */
 
-type TupleToObject<T extends readonly any[]> = {
-  [Key in T[number]]: Key
-}
+type TupleToObject<TArr extends Readonly<Array<any>>> = { [K in TArr[number]]: K } 
+
+
 
 /* _____________ Test Cases _____________ */
 

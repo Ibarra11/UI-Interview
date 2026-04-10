@@ -15,7 +15,7 @@ type Falsy = '' | 0 | false | undefined | null | []
 
 /* _____________ Your Code Here _____________ */
 
-type AnyOf = {}
+type AnyOf<T extends any[]> =  T extends 
 
 /* _____________ Test Cases _____________ */
 

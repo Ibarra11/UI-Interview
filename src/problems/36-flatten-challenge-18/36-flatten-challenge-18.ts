@@ -11,7 +11,13 @@ import type { Equal, Expect } from '@course/types'
 
 /* _____________ Your Code Here _____________ */
 
-type Flatten<T extends any[]> = {};
+type Flatten<T extends any[]> = T extends [infer F, ...infer R]
+  ? F extends any[]
+    ? [...Flatten<F>, ...Flatten<R>]
+    : [F, ...Flatten<R>]
+  : []
+
+type X = Flatten<[1, [2]]>
 
 /* _____________ Test Cases _____________ */
 

@@ -18,7 +18,7 @@ import type { Equal, Expect } from '@course/types'
 
 /* _____________ Your Code Here _____________ */
 
-type First = {};
+type First<TArg extends Array<any>> = TArg extends [infer TFirstArg, ...any[]] ? TFirstArg : never;
 
 /* _____________ Test Cases _____________ */
 

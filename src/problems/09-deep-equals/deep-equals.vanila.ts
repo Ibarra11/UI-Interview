@@ -3,7 +3,28 @@
 import { detectType } from '@course/utils'
 
 export function deepEquals(a: any, b: any, cache = new Map()): boolean {
+  if (a === b || (cache.has(a) && cache.get(a) === b)) {
+    return true
+  }
 
+  const [typeA, typeB] = [detectType(a), detectType(b)]
+  if (typeA !== typeB) return false
+
+  if (typeA !== 'object' && typeA !== 'array') {
+    return a === b
+  }
+
+  const [aKeys, bKeys] = [new Set(Object.keys(a)), new Set(Object.keys(b))]
+  if (aKeys.symmetricDifference(bKeys).size > 0) return false
+
+  cache.set(a, b)
+
+  for (const key of aKeys) {
+    if (!deepEquals(a[key], b[key], cache)) {
+      return false
+    }
+  }
+  return true
 }
 
 // --- Examples ---

@@ -13,6 +13,11 @@ import type { Equal, Expect } from '@course/types'
 /* _____________ Your Code Here _____________ */
 
 // Your implementation here
+type MyReturnType<TFn extends (...args: any[]) => any> = TFn extends (
+  ...args: any[]
+) => infer TReturn
+  ? TReturn
+  : never
 
 /* _____________ Test Cases _____________ */
 

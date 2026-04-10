@@ -17,6 +17,11 @@ import type { Equal, Expect } from '@course/types'
 /* _____________ Your Code Here _____________ */
 
 // Your implementation here
+type LookUp<T1 extends { type: string }, T2 extends string> = T1 extends { type: infer TVal }
+  ? TVal extends T2
+    ? T1
+    : never
+  : never
 
 /* _____________ Test Cases _____________ */
 

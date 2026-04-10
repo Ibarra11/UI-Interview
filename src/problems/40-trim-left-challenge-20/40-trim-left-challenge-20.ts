@@ -13,6 +13,14 @@ import type { Equal, Expect } from '@course/types'
 
 // Your implementation here
 
+type TrimLeft<T extends string> = T extends `${infer F}${infer R}`
+  ? F extends ' ' | '\n' | '\t'
+    ? TrimLeft<R>
+    : T
+  : T
+
+type X = TrimLeft<'   \n\t foo bar '>
+
 /* _____________ Test Cases _____________ */
 
 type cases = [

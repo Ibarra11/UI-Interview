@@ -22,22 +22,50 @@ import { detectType } from '@course/utils'
  * - circular:  (ref to self)    → '[Circular]'
  * - other:     unknown type     → '"Unsupported Type"'
  */
-export const stringify = (a: any, cache = new Set()) => {
+export const stringify = (a: any, cache = new Set()): string => {
   const type = detectType(a)
+  if (cache.has(a)) {
+    return '[Circular]'
+  }
   switch (type) {
     case 'null':
     case 'number':
     case 'bigint':
-    case 'boolean':
+    case 'boolean': {
+      return `${a}`
+    }
     case 'symbol':
     case 'undefined':
-    case 'string':
+    case 'string': {
+      return `"${String(a)}"`
+    }
     case 'object':
-    case 'map':
+    case 'map': {
+      cache.add(a)
+      const entries = a instanceof Map ? a.entries : Object.fromEntries(a)
+      const content = Array.from(entries)
+        .map(([key, value]) => {
+          return `${key}: ${stringify(value, cache)}`
+        })
+        .join(',')
+      return `{${content}}`
+    }
     case 'array':
-    case 'set':
-    case 'date':
-    case 'regexp':
+    case 'set': {
+      cache.add(a)
+      const content = Array.from(a)
+        .map(([key, value]) => {
+          return stringify(value)
+        })
+        .join(',')
+      return `[${content}]`
+    }
+    case 'date': {
+      return (a as Date).toLocaleString
+    }
+    case 'regexp': {
+      return (a as RegExp).toString()
+    }
     default:
       return '"Unsupported Type"'
   }

@@ -14,6 +14,8 @@ import type { Equal, Expect } from '@course/types'
 
 // Your implementation here
 
+type IsUnion<T extends any> = [T] extends [T] ? true : false
+
 /* _____________ Test Cases _____________ */
 
 type cases = [

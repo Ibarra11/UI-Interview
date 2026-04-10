@@ -5,23 +5,68 @@ import { detectType } from '@course/utils'
 
 type TCollection = Map<any, any> | Set<any> | Record<any, any> | Array<any>
 
-function getTarget(type: string): TCollection {}
+function getTarget(type: string): TCollection {
+  switch (type) {
+    case 'map':
+      return new Map()
+    case 'set':
+      return new Set()
+    case 'object':
+      return {}
+    case 'array':
+      return []
+    default:
+      throw Error('Unknown collection type')
+  }
+}
 function entries(target: TCollection): Iterable<[key: any, value: any]> {
-function set(target: TCollection, key: any, value: any) {}
+  if (target instanceof Set || target instanceof Map || target instanceof Array) {
+    return target.entries()
+  }
+
+  if (target instanceof Object) {
+    return Object.entries(target)
+  }
+
+  throw new Error()
+}
+function set(target: TCollection, key: any, value: any) {
+  if (target instanceof Map) {
+    target.set(key, value)
+  } else if (target instanceof Set) {
+    target.add(value)
+  } else {
+    ;(target as Record<string | number, any>)[key as string] = value
+  }
+}
 
 export const deepClone = <T>(a: T, cache = new Map()): T => {
   const type = detectType(a)
 
+  // checks null & undefined & primitives
   if (!a || typeof a !== 'object') {
     return a
   }
 
   switch (type) {
-    case 'date':
+    case 'date': {
+      return new Date(a as unknown as Date) as T
+    }
     case 'object':
     case 'map':
     case 'set':
-    case 'array':
+    case 'array': {
+      if (cache.has(a)) {
+        return cache.get(a)
+      }
+      const target = getTarget(type)
+      cache.set(a, target)
+      for (const [key, value] of entries(target)) {
+        const result = deepClone(value, cache)
+        set(target, key, result)
+      }
+      return target as T
+    }
     default:
       throw 'Unsupported type ' + a
   }
@@ -33,8 +78,8 @@ export const deepClone = <T>(a: T, cache = new Map()): T => {
 // const obj = { a: { b: 1 }, c: [2, 3] }
 // const cloned = deepClone(obj)
 // cloned.a.b = 99
-// console.log(obj.a.b)     // Expected: 1 (unaffected)
-// console.log(cloned.a.b)  // Expected: 99
+// console.log(obj.a.b) // Expected: 1 (unaffected)
+// console.log(cloned.a.b) // Expected: 99
 //
 // const map = new Map([['key', { value: 1 }]])
 // const clonedMap = deepClone(map)

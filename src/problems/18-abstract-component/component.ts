@@ -42,6 +42,9 @@ export abstract class AbstractComponent<T extends object> {
    */
   constructor(config: TComponentConfig<T>) {
     // TODO: implement
+    this.config = { ...DEFAULT_CONFIG, ...config }
+    this.container = null
+    this.events = []
   }
 
   /**
@@ -56,6 +59,29 @@ export abstract class AbstractComponent<T extends object> {
    *   - Store { type, callback } in this.events array
    */
   init() {
+    this.container = document.createElement(this.config.tag!)
+
+    if (this.config.className) {
+      for (const className of this.config.className) {
+        this.container.classList.add(className)
+      }
+    }
+
+    if (this.config.listeners) {
+      for (const type of this.config.listeners) {
+        const classFunction = toEventName(type)
+        const callback = (this as unknown as Record<string, EventListener>)[classFunction].bind(
+          this,
+        )
+        if (callback == null) {
+          throw new Error()
+        }
+        const handler = { type, callback }
+        this.events.push(handler)
+        this.container.addEventListener(type, callback)
+      }
+    }
+
     // TODO: implement
   }
 
@@ -70,7 +96,12 @@ export abstract class AbstractComponent<T extends object> {
    * - Call afterRender() hook
    */
   render() {
-    // TODO: implement
+    if (this.container) {
+      this.destroy()
+    }
+    this.init()
+    this.container!.innerHTML = this.toHTML()
+    this.config.root.appendChild(this.container!)
   }
 
   toHTML(): string {
@@ -84,6 +115,12 @@ export abstract class AbstractComponent<T extends object> {
    * - Remove the container from the DOM
    */
   destroy() {
+    for (const { type, callback } of this.events) {
+      this.container?.removeEventListener(type, callback)
+    }
+
+    this.container?.remove()
+    this.container = null
     // TODO: implement
   }
 }

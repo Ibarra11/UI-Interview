@@ -14,6 +14,10 @@ import type { Equal, Expect } from '@course/types'
 
 /* _____________ Your Code Here _____________ */
 
+type AppendToObject<TObj extends object, TKey extends string, TVal> = {
+  [K in keyof TObj | TKey]: K extends keyof TObj ? TObj[K] : TVal
+}
+
 // Your implementation here
 
 /* _____________ Test Cases _____________ */

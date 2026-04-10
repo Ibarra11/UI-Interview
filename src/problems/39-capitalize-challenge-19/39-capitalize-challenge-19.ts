@@ -13,6 +13,8 @@ import type { Equal, Expect } from '@course/types'
 
 // Your implementation here
 
+type MyCapitalize<T extends string> = Capitalize<T>
+
 /* _____________ Test Cases _____________ */
 
 type cases = [

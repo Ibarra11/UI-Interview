@@ -14,6 +14,8 @@ import type { Equal, Expect } from '@course/types'
 
 // Your implementation here
 
+type Reverse<T extends any[]> = T extends [infer F, ...infer R] ? [...Reverse<R>, F] : []
+
 /* _____________ Test Cases _____________ */
 
 type cases = [

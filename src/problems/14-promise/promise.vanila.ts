@@ -5,12 +5,20 @@ type PromiseStatus = 'pending' | 'fulfilled' | 'rejected'
 const PENDING: PromiseStatus = 'pending'
 const FULFILLED: PromiseStatus = 'fulfilled'
 const REJECTED: PromiseStatus = 'rejected'
-
 // Step 1: Define types and constants
 //  - Executor
+type TExecutor<T> = (resolve: (arg: T | PromiseLike<T>) => void, reject: (arg: any) => void) => void
 //  - OnFulfilled<T,R>
+type TOnFulfilled<T, R> = null | undefined | ((value: T | PromiseLike<T>) => R)
 //  - OnRejected<R>
+type TOnRejected<R> = null | undefined | ((reason: any) => R)
 //  - Handler
+type THandler = {
+  onFulfilled: (val: any) => void
+  onRejected: (reason: any) => void
+  resolve: (value: any) => void
+  reject: (reason: any) => void
+}
 //  - Update MyPromise<T> with types above
 // Step 2: Define class fields
 //  - handlers, status, value, isResolved
@@ -21,21 +29,97 @@ const REJECTED: PromiseStatus = 'rejected'
 // Step 6: Implement handler execution
 // - Run tests for then / catch and chaining
 // Step 7: static resolve, static reject
-// - Run tests for statics
-export class MyPromise {
-  constructor(executor: any) {}
+// - Run tests for statics```typescript
+// const promise = new MyPromise((resolve, reject) => {
+//   setTimeout(() => resolve('Hello'), 100)
+// })
 
-  then() {
-    throw new Error('Not implemented')
+// promise.then((value) => value + ' World').then((value) => console.log(value)) // "Hello World"
+// ```
+export class MyPromise<T> {
+  value: null | T = null
+  status: PromiseStatus = 'pending'
+  handlers: THandler[] = []
+  isResolved = false
+
+  constructor(executor: TExecutor<T>) {
+    try {
+      executor(this.resolve, this.reject)
+    } catch (e) {
+      this.reject(e)
+    }
   }
-  catch() {
-    throw new Error('Not implemented')
+
+  #settle(val: T | PromiseLike<T>, status = FULFILLED) {
+    if (this.isResolved) {
+      return
+    }
+
+    const update = (val: T) => {
+      this.value = val
+      this.status = status
+      this.#execute()
+    }
+
+    this.isResolved = true
+    if (val instanceof Promise) {
+      val.then(update)
+    } else {
+      update(val as T)
+    }
   }
-  static resolve() {
-    throw new Error('Not implemented')
+  #execute() {
+    for (const { onFulfilled, onRejected, resolve, reject } of this.handlers) {
+      const handler = this.status === FULFILLED ? onFulfilled : onRejected
+      queueMicrotask(() => {
+        try {
+          const result = handler(this.value)
+          if (result instanceof MyPromise) {
+            result.then(resolve, reject)
+          } else {
+            resolve(result)
+          }
+        } catch (e) {
+          reject(e)
+        }
+      })
+    }
+    this.handlers = []
   }
-  static reject() {
-    throw new Error('Not implemented')
+  then<R = T>(onFulfilled: TOnFulfilled<T, R>, OnRejected?: TOnRejected<R>) {
+    const handler: THandler = {
+      onFulfilled: typeof onFulfilled === 'function' ? onFulfilled : (v) => v,
+      onRejected:
+        typeof OnRejected === 'function'
+          ? OnRejected
+          : (v) => {
+              throw v
+            },
+      resolve: () => {},
+      reject: () => {},
+    }
+
+    const promise = new MyPromise<R>((resolve, reject) => {
+      handler.resolve = resolve
+      handler.reject = reject
+    })
+
+    this.handlers.push(handler)
+
+    if (this.status !== PENDING) {
+      this.#execute()
+    }
+
+    return promise
+  }
+  catch<R>(OnRejected: TOnRejected<R>) {
+    return this.then<R>(undefined, OnRejected)
+  }
+  resolve(val: T | PromiseLike<T>) {
+    return new MyPromise<T>((res) => res(val))
+  }
+  reject<R>(val: R) {
+    return new MyPromise<R>((_, rej) => rej(val))
   }
 }
 
@@ -43,7 +127,7 @@ export class MyPromise {
 // Uncomment to test your implementation:
 
 // --- Step 4: constructor + Executor ---
-// const p1 = new MyPromise((resolve: any) => resolve(42))
+const p1 = new MyPromise((resolve: any) => resolve(42))
 // console.log(p1) // Expected: MyPromise { status: 'fulfilled', value: 42 }
 //
 // const p2 = new MyPromise((_: any, reject: any) => reject('error'))

@@ -15,7 +15,7 @@ import type { Equal, Expect } from '@course/types'
 
 /* _____________ Your Code Here _____________ */
 
-type MyAwaited<T> = {};
+type MyAwaited<T> = T extends Promise<infer P> ? MyAwaited<P> : T
 
 /* _____________ Test Cases _____________ */
 

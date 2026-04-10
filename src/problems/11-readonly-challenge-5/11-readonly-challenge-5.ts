@@ -19,6 +19,8 @@ import type { Equal, Expect } from '@course/types'
 
 // Your implementation here
 
+type MyReadonly<T extends object> = { readonly [K in keyof T]: T[K] }
+
 /* _____________ Test Cases _____________ */
 
 interface Todo {
